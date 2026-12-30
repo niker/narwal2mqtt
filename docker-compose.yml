@@ -1,0 +1,14 @@
+services:
+  narwal2mqtt:
+    build: .
+    image: narwal2mqtt:latest
+    container_name: narwal2mqtt
+    ports:
+      - "5080:5080"
+    env_file: .env
+    volumes:
+      - narwal2mqtt-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  narwal2mqtt-data:

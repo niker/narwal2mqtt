@@ -1,0 +1,15 @@
+# build output
+bin/
+obj/
+node_modules/
+backend/NarwalServer/wwwroot/
+
+# local config & state
+backend/NarwalServer/data/
+backend/NarwalServer/appsettings.Local.json
+.env
+
+# misc
+*.log
+.idea/
+.pi/
