@@ -1,14 +1,23 @@
+# narwal2mqtt — ready-made stack.
+# Either keep the secrets in a .env file next to this compose file (cp
+# .env.example .env), or replace the ${...} placeholders below with your
+# real values directly — both work.
 services:
   narwal2mqtt:
-    build: .
-    image: narwal2mqtt:latest
+    image: ghcr.io/niker/narwal2mqtt:latest   # multi-arch: amd64 & arm64
     container_name: narwal2mqtt
-    ports:
-      - "5080:5080"
-    env_file: .env
-    volumes:
-      - narwal2mqtt-data:/app/data
     restart: unless-stopped
-
-volumes:
-  narwal2mqtt-data:
+    ports:
+      - "5080:5080"                            # web UI + API
+    volumes:
+      - ./data:/app/data                       # users, tokens, cache — back this up
+    environment:
+      TZ: ${TZ:-UTC}                           # needed for correct schedules
+      NARWAL__EMAIL: ${NARWAL__EMAIL}          # Narwal app account
+      NARWAL__PASSWORD: ${NARWAL__PASSWORD}
+      NARWAL__REGION: ${NARWAL__REGION:-eu}    # eu or us
+      NARWAL__HAMQTT__ENABLED: ${NARWAL__HAMQTT__ENABLED:-true}
+      NARWAL__HAMQTT__HOST: ${NARWAL__HAMQTT__HOST:-}
+      NARWAL__HAMQTT__PORT: ${NARWAL__HAMQTT__PORT:-1883}
+      NARWAL__HAMQTT__USER: ${NARWAL__HAMQTT__USER:-}
+      NARWAL__HAMQTT__PASSWORD: ${NARWAL__HAMQTT__PASSWORD:-}
