@@ -33,6 +33,7 @@ function battCls(s: any) { return s?.battery <= 20 ? 'err' : '' }
       </div>
       <div class="bar"><div :style="{ width: (dm.states[d.deviceId]?.battery ?? 0) + '%' }"></div></div>
       <div style="margin-top:10px">
+        <span v-if="dm.states[d.deviceId]?.tanksAttention" class="badge red">💧 tanks</span>
         <span v-if="dm.states[d.deviceId]?.stationContact === 'Charging'" class="badge green">charging</span>
         <span v-else-if="dm.states[d.deviceId]?.stationContact === 'Contacted'" class="badge">docked</span>
         <span v-if="dm.states[d.deviceId]?.working" class="badge">{{ Math.round(dm.states[d.deviceId].working.progress) }}% · {{ dm.states[d.deviceId].working.coveredAreaM2?.toFixed?.(1) }} m²</span>

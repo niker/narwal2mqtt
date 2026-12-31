@@ -399,6 +399,10 @@ onUnmounted(() => {
     <span class="badge" :class="st.online ? 'green' : 'red'">{{ st.online ? 'online' : 'offline' }}</span>
   </div>
 
+  <div v-if="st.tanksAttention" class="tanks-banner">
+    💧 Water tanks need attention — cleaning may be paused. Check / refill the clean-water tank and reinsert it firmly.
+  </div>
+
   <div class="grid cols2">
     <div class="card">
       <div class="row" style="justify-content:space-between">

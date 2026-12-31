@@ -110,6 +110,7 @@ public class DeviceManager : IHostedService
                         wasContact = st.StationContact >= StationContact.Contacted;
                         st.Errors = [];
                         StatusDecoder.ApplyBaseStatus(st, body);
+                        EvalTanksAttention(did, st);
                         st.Online = true;
                     }
                     if (wasContact && st.StationContact < StationContact.Contacted) livePaths.TryRemove(did, out _); // left dock: new cleaning session
@@ -219,8 +220,34 @@ public class DeviceManager : IHostedService
         return o;
     }
 
+    // ---- "TanksAttention" latch: ON while a water issue triggers; stays ON until 20 s continuously clear
+    //      (must exceed the robot's ~8-10 s water test so a still-empty tank re-triggers without flicker) ----
+    readonly ConcurrentDictionary<string, DateTime?> tanksClearSince = new(); // null = currently triggering
+    static readonly TimeSpan TanksHoldOff = TimeSpan.FromSeconds(20);
+
+    void EvalTanksAttention(string did, DeviceStateDto st) // call inside lock(st), after ApplyBaseStatus
+    {
+        bool trig = st.Paused || st.CleanWaterTank == 2 ||
+                    st.Errors.Any(e => e.Code == 0x01010015); // dock clean-water empty
+        if (trig) tanksClearSince[did] = null;
+        else if (tanksClearSince.TryGetValue(did, out var v) && v is null)
+            tanksClearSince[did] = DateTime.UtcNow;
+        st.TanksAttention = TanksAttention(did);
+    }
+
+    public bool TanksAttention(string did) // latched value with lazy expiry for readers
+    {
+        if (!tanksClearSince.TryGetValue(did, out var v)) return false;
+        if (v is not null && DateTime.UtcNow - v.Value >= TanksHoldOff)
+        {
+            tanksClearSince.TryRemove(did, out _);
+            return false;
+        }
+        return true;
+    }
+
     // snapshot copy so hub serialization never races with MQTT updates
-    static DeviceStateDto SnapshotState(DeviceStateDto s) => new()
+    DeviceStateDto SnapshotState(DeviceStateDto s) => new()
     {
         DeviceId = s.DeviceId, Battery = s.Battery, Task = s.Task, Paused = s.Paused,
         StationContact = s.StationContact, Charging = s.Charging, FanLevel = s.FanLevel,
@@ -230,6 +257,7 @@ public class DeviceManager : IHostedService
         RobotWaterTank = s.RobotWaterTank, HeavyDetergentRemainPercent = s.HeavyDetergentRemainPercent,
         HasStation = s.HasStation, Errors = s.Errors.ToList(), Working = s.Working,
         UpdatedUtc = s.UpdatedUtc, Online = s.Online,
+        TanksAttention = TanksAttention(s.DeviceId),
     };
 
     // ---- commands ----
