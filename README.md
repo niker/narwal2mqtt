@@ -23,6 +23,15 @@ Home Assistant. Self-hosted, one Docker container, no firmware mods.
 - Embed the whole UI in an HA dashboard with an iframe card
 - REST API with OAuth tokens for your own scripts and automations
 
+Web UI:
+
+<img width="1049" height="937" alt="obrazek" src="https://github.com/user-attachments/assets/7e7e1f9e-006b-4f9e-aa6a-37fdc931f184" />
+
+Home Assistant:
+
+<img width="247" height="660" alt="obrazek" src="https://github.com/user-attachments/assets/5553ff42-4b6a-49a5-b701-702bf4f73dd1" />
+
+
 ## Get running in ~15 minutes
 
 Requirements: Docker with Compose, a Narwal app account, internet access.
