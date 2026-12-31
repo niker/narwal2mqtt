@@ -11,6 +11,7 @@ public static class StatusDecoder
     /// <summary>Decode RobotBaseStatus push/query-response body into a DeviceStateDto (merged over prev).</summary>
     public static void ApplyBaseStatus(DeviceStateDto s, ReadOnlyMemory<byte> body)
     {
+        s.Paused = false; // recomputed per push: absent task status => not paused
         foreach (var (f, _, d) in Fields(body))
         {
             switch (f)

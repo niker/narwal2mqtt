@@ -290,6 +290,20 @@ public class HaMqttBridge : IHostedService
         Sensor(d, "elapsed_s", "Cleaning elapsed", "s", "duration", false, "measurement");
         Sensor(d, "remaining_min", "Cleaning remaining", "min", "duration", false, null);
 
+        // unified water/tank attention latch (ON = problem present)
+        var tanks = new Dictionary<string, object>
+        {
+            ["unique_id"] = $"narwal_{d.DeviceId}_tanks_attention",
+            ["name"] = $"{d.Name} Tanks attention",
+            ["state_topic"] = $"narwal/{d.DeviceId}/binary_sensor/tanks_attention/state",
+            ["availability_topic"] = AvailabilityTopic,
+            ["device_class"] = "problem",
+            ["payload_on"] = "ON",
+            ["payload_off"] = "OFF",
+            ["device"] = DeviceBlock(d),
+        };
+        Cfg("binary_sensor", $"{s}_tanks_attention", tanks);
+
         // map image entity
         var img = Base($"{s}_map", "Map");
         img["image_topic"] = $"{b}/map/image";
@@ -398,6 +412,7 @@ public class HaMqttBridge : IHostedService
             PubChanged($"{b}/sensor/detergent/state", DetergentText.GetValueOrDefault(st.DetergentState, "Unknown"));
             PubChanged($"{b}/sensor/dust_box/state", DustBoxText.GetValueOrDefault(st.DustBoxState, "Unknown"));
             PubChanged($"{b}/sensor/dust_bag/state", DustBagText.GetValueOrDefault(st.DustBagState, "Unknown"));
+            PubChanged($"{b}/binary_sensor/tanks_attention/state", dm.TanksAttention(id) ? "ON" : "OFF");
 
             if (st.Working is { } w)
             {

@@ -37,6 +37,7 @@ public class DeviceStateDto
     public float Battery { get; set; }
     public TaskType Task { get; set; }
     public bool Paused { get; set; }
+    public bool TanksAttention { get; set; }
     public StationContact StationContact { get; set; }
     public ChargingStatus Charging { get; set; }
     public FanLevel? FanLevel { get; set; }
