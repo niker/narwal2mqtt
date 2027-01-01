@@ -223,14 +223,18 @@ public class HaMqttBridge : IHostedService
         Dictionary<string, object> Base(string unique, string name) => new()
         {
             ["unique_id"] = $"narwal_{d.DeviceId}_{unique}",
-            ["name"] = $"{d.Name} {name}",
+            ["name"] = name,
             ["availability_topic"] = AvailabilityTopic,
             ["device"] = DeviceBlock(d),
         };
 
         // vacuum
         var vac = Base(s, "vacuum");
-        vac["name"] = d.Name;
+        // Unlike other platforms, the MQTT vacuum integration falls back to the
+        // hard-coded name "MQTT State Vacuum" when discovery omits `name`, which
+        // bakes into the entity id (vacuum.<dev>_mqtt_state_vacuum, sticky).
+        // An explicit short name yields vacuum.<dev>_vacuum. Verified on HA 2026.12.
+        vac["name"] = "Vacuum";
         vac["state_topic"] = $"{b}/vacuum/state";
         vac["command_topic"] = $"{b}/vacuum/set";
         vac["value_template"] = "{{ value_json.state }}";
@@ -294,7 +298,7 @@ public class HaMqttBridge : IHostedService
         var tanks = new Dictionary<string, object>
         {
             ["unique_id"] = $"narwal_{d.DeviceId}_tanks_attention",
-            ["name"] = $"{d.Name} Tanks attention",
+            ["name"] = "Tanks attention",
             ["state_topic"] = $"narwal/{d.DeviceId}/binary_sensor/tanks_attention/state",
             ["availability_topic"] = AvailabilityTopic,
             ["device_class"] = "problem",
@@ -326,7 +330,7 @@ public class HaMqttBridge : IHostedService
         var sel = new Dictionary<string, object>
         {
             ["unique_id"] = $"narwal_{d.DeviceId}_rooms",
-            ["name"] = $"{d.Name} Rooms",
+            ["name"] = "Rooms",
             ["availability_topic"] = AvailabilityTopic,
             ["device"] = DeviceBlock(d),
             ["state_topic"] = $"{b}/select/room/state",
@@ -344,7 +348,7 @@ public class HaMqttBridge : IHostedService
         var cfgd = new Dictionary<string, object>
         {
             ["unique_id"] = $"narwal_{d.DeviceId}_{key}",
-            ["name"] = $"{d.Name} {name}",
+            ["name"] = name,
             ["state_topic"] = $"narwal/{d.DeviceId}/sensor/{key}/state",
             ["availability_topic"] = AvailabilityTopic,
             ["device"] = DeviceBlock(d),
